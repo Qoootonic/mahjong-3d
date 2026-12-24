@@ -3,11 +3,11 @@
 ブラウザで遊べる 3D の麻雀ゲームです。4人打ちのリーチ麻雀で、自分ひとりとコンピューター（CPU）3人が対戦します。
 パソコン（マウス）でも iPhone などのスマートフォン（タップ・横向き）でも遊べます。
 
-**▶ 今すぐ遊ぶ：https://kimu22734121-byte.github.io/mahjong-3d/**
+**▶ 今すぐ遊ぶ：https://qoootonic.github.io/mahjong-3d/**
 
 インストールは不要です。ブラウザで上の URL を開き、「スタート」を押してください。スマートフォンは横向きにして遊びます。
 
-**▶ Windows版（インストーラー）：https://github.com/kimu22734121-byte/mahjong-3d/releases/latest/download/Mahjong3D-Setup.exe**
+**▶ Windows版（インストーラー）：https://github.com/Qoootonic/mahjong-3d/releases/latest/download/Mahjong3D-Setup.exe**
 
 Web版のタイトル画面右下の「Windows版をダウンロード」ボタンからも入手できます。Windows版はインターネットにつながっていなくても遊べます。
 
@@ -19,7 +19,7 @@ GitHub Pages で `main` ブランチをそのまま公開しています。`main
 
 ### Windows版
 
-1. 上のリンク（または GitHub の [Releases](https://github.com/kimu22734121-byte/mahjong-3d/releases)）から `Mahjong3D-Setup.exe` をダウンロードします。
+1. 上のリンク（または GitHub の [Releases](https://github.com/Qoootonic/mahjong-3d/releases)）から `Mahjong3D-Setup.exe` をダウンロードします。
 2. ダブルクリックでインストーラーが起動します。インストール先を選んで進めると、デスクトップとスタートメニューに「麻雀 3D」のショートカットができます（管理者権限は不要です）。
    - 署名していないアプリなので、初回は Windows の「PC を保護しました」という画面が出ることがあります。「詳細情報」→「実行」で起動できます。
 3. ショートカットをダブルクリックすると遊べます。**F11** で全画面表示の切り替えができます。
@@ -225,7 +225,7 @@ npm run dist:win    # dist/Mahjong3D-Setup.exe を作成（Windows 上で実行�
 
   リリースを置いたあと、続けて「update-test」が動きます。バージョン 0.0.1 の Windows版をインストールして起動し、本物のリリースから「新しいバージョンがあります」→ 更新する → 再起動して更新 まで進めて、インストールされた exe が新しいバージョンになることを確かめます（Actions の画面から手動で実行すると、最新リリースに対して同じ確認をします）。
 
-Web版の「Windows版をダウンロード」ボタンは `https://github.com/kimu22734121-byte/mahjong-3d/releases/latest/download/Mahjong3D-Setup.exe` を指しています。これは GitHub が「最新のリリースにある `Mahjong3D-Setup.exe`」に転送してくれる URL で、ファイル名にバージョンを入れていないので、バージョンを上げてもリンクを直す必要はありません。
+Web版の「Windows版をダウンロード」ボタンは `https://github.com/Qoootonic/mahjong-3d/releases/latest/download/Mahjong3D-Setup.exe` を指しています。これは GitHub が「最新のリリースにある `Mahjong3D-Setup.exe`」に転送してくれる URL で、ファイル名にバージョンを入れていないので、バージョンを上げてもリンクを直す必要はありません。
 
 ## バージョンの上げ方とリリースの手順
 

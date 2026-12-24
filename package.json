@@ -16,12 +16,12 @@
     "electron-builder": "^26.18.0",
     "playwright-core": "^1.63.0"
   },
-  "author": "kimu22734121-byte",
+  "author": "Qoootonic",
   "main": "electron/main.cjs",
   "build": {
     "appId": "io.github.kimu22734121.mahjong3d",
     "productName": "Mahjong3D",
-    "copyright": "Copyright (C) kimu22734121-byte",
+    "copyright": "Copyright (C) Qoootonic",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -65,7 +65,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "kimu22734121-byte",
+        "owner": "Qoootonic",
         "repo": "mahjong-3d",
         "releaseType": "release"
       }
