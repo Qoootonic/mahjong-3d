@@ -1,5 +1,7 @@
 // CPU の思考（5段階）
-// 0:入門 1:初級 2:中級 3:上級 4:達人
+// 画面の段階 0:入門 1:初級 2:中級 3:上級 4:達人
+// 中では「画面の段階 − 1」の打ち方を使う（-1：いちばん弱い打ち方、0〜3：以前の入門〜上級）。
+// 以前の達人の打ち方（4）は残してあるが、画面からは選べない。
 import {
   toCounts, isHonor, isYaochu, isDragon, isTerminal, NUM_KINDS, doraOf, suitOf, HAKU, HATSU, CHUN,
 } from './tiles.js';
@@ -11,7 +13,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export class CpuController {
   constructor(level, { delay = 0, rng = Math.random } = {}) {
-    this.level = level;
+    // 一段階ずつ弱くする：画面の段階より1つ下の打ち方
+    this.level = level - 1;
     this.delay = delay;
     this.rng = rng;
     this.isHuman = false;
@@ -69,7 +72,7 @@ export class CpuController {
 
   shouldRiichi(game, seat, choice) {
     const p = game.players[seat];
-    if (this.level === 0) return true;
+    if (this.level <= 0) return true;
     const c = toCounts(p.hand.filter((t) => t.id !== choice.tileId).map((t) => t.kind));
     const w = waits(c, p.melds.length);
     if (!w.length) return false;
@@ -134,7 +137,7 @@ export class CpuController {
   chooseDiscard(game, seat, opts) {
     const p = game.players[seat];
     const tiles = this.allowedTiles(p, opts);
-    if (this.level === 0) return { tileId: this.beginnerDiscard(p, tiles).id };
+    if (this.level <= 0) return { tileId: this.beginnerDiscard(p, tiles).id };
 
     const counts = toCounts(p.hand.map((t) => t.kind));
     const meldCount = p.melds.length;
@@ -210,6 +213,8 @@ export class CpuController {
   }
 
   beginnerDiscard(p, tiles) {
+    // いちばん弱い打ち方：ときどき、手の中から何も考えずに切る
+    if (this.level < 0 && this.rng() < 0.4) return tiles[Math.floor(this.rng() * tiles.length)];
     // 孤立した字牌 → 孤立した端牌 → つながりの少ない牌、を適当に切る
     const counts = toCounts(p.hand.map((t) => t.kind));
     const conn = (k) => {
@@ -296,7 +301,7 @@ export class CpuController {
   async chooseReaction(game, seat, opts) {
     await this.think(150);
     if (opts.ron) return { type: 'ron' };
-    if (this.level === 0) return { type: 'pass' };
+    if (this.level <= 0) return { type: 'pass' };
     const p = game.players[seat];
     const k = opts.tile.kind;
     const yakuhai = isDragon(k) || k === game.seatWind(seat) || k === game.roundWindKind;
