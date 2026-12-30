@@ -1,5 +1,6 @@
-// 起動時に GitHub のリリースを見て、新しいバージョンがあれば画面に知らせる。
-// 「更新する」でダウンロードし、終わったらアプリを閉じてインストール → 再起動する。
+// 自動アップデート：起動時に GitHub のリリースを見て、新しいバージョンがあれば裏で自動でダウンロードする。
+// ダウンロードが終わったら、アプリを閉じたときに自動でインストールされる（次に起動すると新しいバージョン）。
+// すぐ更新したいときは、画面の「今すぐ更新」でも更新できる。
 // ネットにつながっていないときや確認に失敗したときは、何も出さずにそのまま遊べる。
 const { app, ipcMain, net } = require('electron');
 
@@ -25,9 +26,14 @@ function setupUpdater(getWindow) {
     // electron-updater は読み込むだけで設定を読むので、必要になってから読み込む
     ({ autoUpdater: updater } = require('electron-updater'));
     updater.autoDownload = false;
-    updater.autoInstallOnAppQuit = false;
+    // ダウンロード済みなら、アプリを閉じたときに自動でインストールする
+    updater.autoInstallOnAppQuit = true;
     updater.logger = { info: log, warn: log, error: log, debug: () => {} };
-    updater.on('update-available', (info) => send({ status: 'available', version: info.version }));
+    updater.on('update-available', (info) => {
+      send({ status: 'available', version: info.version });
+      // 見つかったら、そのまま裏でダウンロードを始める
+      download();
+    });
     updater.on('update-not-available', () => send({ status: 'latest' }));
     updater.on('download-progress', (p) => send({ status: 'downloading', percent: Math.round(p.percent || 0) }));
     updater.on('update-downloaded', () => send({ status: 'downloaded' }));
@@ -43,6 +49,7 @@ function setupUpdater(getWindow) {
   async function check() {
     if (fake) {
       send({ status: 'available', version: fake });
+      download();
       return;
     }
     // 開発中（npm run desktop）は確認しない

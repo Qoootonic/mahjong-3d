@@ -107,11 +107,14 @@ function check(cond, msg) {
   await page2.waitForSelector('#update-bar:not(.hidden)', { timeout: 30000 });
   const t1 = await page2.textContent('#update-bar .update-title');
   check(t1.includes('新しいバージョン') && t1.includes('9.9.9'), `お知らせを表示（${t1}）`);
-  check((await page2.textContent('#btn-update')) === '更新する', '「更新する」ボタン');
   await page2.screenshot({ path: path.join(outDir, 'update.png') });
-  await page2.click('#btn-update');
+  // ボタンを押さなくても自動でダウンロードされる
   await page2.waitForFunction(() => document.querySelector('#update-bar').dataset.status === 'downloaded', null, { timeout: 15000 });
-  check((await page2.textContent('#btn-update')) === '再起動して更新', 'ダウンロード後に「再起動して更新」');
+  check(true, '自動でダウンロード');
+  const t2 = await page2.textContent('#update-bar .update-sub');
+  check(t2.includes('閉じると自動で更新'), `閉じると自動で更新される案内（${t2}）`);
+  check((await page2.textContent('#btn-update')) === '今すぐ更新', 'ダウンロード後に「今すぐ更新」');
+  await page2.screenshot({ path: path.join(outDir, 'update-downloaded.png') });
   await page2.click('#btn-update');
   await page2.waitForFunction(() => document.querySelector('#update-bar').dataset.status === 'installing', null, { timeout: 5000 });
   check(true, '更新を開始');

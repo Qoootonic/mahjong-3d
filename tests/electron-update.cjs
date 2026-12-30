@@ -1,6 +1,6 @@
 // Windows版の自動更新を、実際の GitHub のリリースを使って確認する（GitHub Actions のリリース後に実行）。
 //   node tests/electron-update.cjs <インストール済みの古い exe> <期待する新しいバージョン>
-// 古いバージョンを起動 → 「新しいバージョンがあります」→ 更新する → ダウンロード → 再起動して更新 まで進める。
+// 古いバージョンを起動 → 何も押さずに自動でダウンロードされる → ウィンドウを閉じる（自動でインストールされる）まで進める。
 // インストールが終わったかどうかは、呼び出し側で exe のバージョンを見て確かめる。
 const { _electron: electron } = require('playwright-core');
 const path = require('node:path');
@@ -27,23 +27,30 @@ fs.mkdirSync(outDir, { recursive: true });
   for (let i = 0; i < 60; i++) {
     const st = await page.evaluate(() => window.desktop.getUpdateState());
     last = st;
-    if (st && ['available', 'latest'].includes(st.status)) { state = st; break; }
+    if (st && ['available', 'downloading', 'downloaded', 'latest'].includes(st.status)) { state = st; break; }
     await page.waitForTimeout(1000);
   }
   if (!state) throw new Error(`60秒たっても更新確認が終わりません（最後の状態：${JSON.stringify(last)}）`);
   console.log(`更新確認の結果：${JSON.stringify(state)}`);
-  if (state.status !== 'available' || state.version !== expected) throw new Error('新しいバージョンが見つかりません');
+  if (state.status === 'latest' || state.version !== expected) throw new Error('新しいバージョンが見つかりません');
   await page.waitForSelector('#update-bar:not(.hidden)');
   console.log(`お知らせ：${await page.textContent('#update-bar .update-title')}`);
   await page.screenshot({ path: path.join(outDir, 'real-update.png') });
 
-  await page.click('#btn-update');
-  await page.waitForFunction(() => document.querySelector('#update-bar').dataset.status === 'downloaded', null, { timeout: 300000 });
-  console.log('ダウンロード完了');
+  // 何も押さなくても、自動でダウンロードが終わるのを待つ
+  for (let i = 0; i < 300; i++) {
+    const st = await page.evaluate(() => window.desktop.getUpdateState());
+    if (st.status === 'downloaded') break;
+    if (st.status === 'error') throw new Error(`ダウンロードに失敗：${JSON.stringify(st)}`);
+    if (i === 299) throw new Error(`ダウンロードが終わりません（${JSON.stringify(st)}）`);
+    await page.waitForTimeout(1000);
+  }
+  console.log('自動でダウンロード完了');
+  console.log(`お知らせ：${await page.textContent('#update-bar .update-title')}`);
   await page.screenshot({ path: path.join(outDir, 'real-update-downloaded.png') });
-  // ここでアプリが閉じてインストーラーが動く
-  await page.click('#btn-update').catch(() => {});
-  console.log('「再起動して更新」を押しました');
+  // ふつうにウィンドウを閉じる。閉じたときに自動でインストーラーが動く
+  await page.evaluate(() => window.close()).catch(() => {});
+  console.log('ウィンドウを閉じました（自動でインストールされるはず）');
   setTimeout(() => process.exit(0), 3000);
 })().catch((e) => {
   console.error(e);
