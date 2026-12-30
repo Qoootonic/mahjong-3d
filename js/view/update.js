@@ -1,5 +1,6 @@
-// Windows版だけ：起動時に新しいバージョンが見つかったら、画面上部にお知らせを出す。
-// 「更新する」→ ダウンロード（進み具合を表示）→「再起動して更新」でインストールして起動し直す。
+// Windows版だけ：自動アップデートのお知らせを画面上部に出す。
+// 新しいバージョンは裏で自動でダウンロードされ、アプリを閉じると自動で更新される。
+// 「今すぐ更新」を押すと、その場で再起動して更新する。
 const $ = (s) => document.querySelector(s);
 
 export function setupUpdateBar(desktop) {
@@ -16,29 +17,26 @@ export function setupUpdateBar(desktop) {
   function render(st) {
     if (!st) return;
     const show = ['available', 'downloading', 'downloaded', 'installing', 'error'].includes(st.status);
-    // 「あとで」を押したあとも、ダウンロード中・完了の知らせは出す
-    if (!show || (dismissed && st.status === 'available')) { bar.classList.add('hidden'); return; }
+    // 「閉じる」を押したら、ダウンロード中の知らせは出さない（完了と失敗は出す）
+    if (!show || (dismissed && (st.status === 'available' || st.status === 'downloading'))) { bar.classList.add('hidden'); return; }
     bar.classList.remove('hidden');
     bar.dataset.status = st.status;
-    progress.classList.toggle('hidden', st.status !== 'downloading');
+    progress.classList.add('hidden');
     go.classList.remove('hidden');
     go.disabled = false;
     later.classList.remove('hidden');
     const ver = st.version ? `v${st.version}` : '';
-    if (st.status === 'available') {
-      title.textContent = `新しいバージョン（${ver}）があります`;
-      sub.textContent = `いまのバージョン：v${st.current}`;
-      go.textContent = '更新する';
-    } else if (st.status === 'downloading') {
-      title.textContent = `${ver} をダウンロードしています… ${st.percent || 0}%`;
-      sub.textContent = 'そのまま遊んでいてかまいません';
+    if (st.status === 'available' || st.status === 'downloading') {
+      title.textContent = `新しいバージョン（${ver}）をダウンロードしています… ${st.percent || 0}%`;
+      sub.textContent = '自動で更新します。そのまま遊んでいてかまいません';
+      progress.classList.remove('hidden');
       fill.style.width = `${st.percent || 0}%`;
       go.classList.add('hidden');
-      later.classList.add('hidden');
+      later.textContent = '閉じる';
     } else if (st.status === 'downloaded') {
-      title.textContent = `${ver} の準備ができました`;
-      sub.textContent = '再起動すると更新されます（対局中なら、その局の始めから「つづきから」で再開できます）';
-      go.textContent = '再起動して更新';
+      title.textContent = `新しいバージョン（${ver}）の準備ができました`;
+      sub.textContent = 'アプリを閉じると自動で更新されます。すぐ更新するときは「今すぐ更新」（対局中なら、その局の始めから「つづきから」で再開できます）';
+      go.textContent = '今すぐ更新';
       later.textContent = 'あとで';
     } else if (st.status === 'installing') {
       title.textContent = '更新しています…';
@@ -49,6 +47,7 @@ export function setupUpdateBar(desktop) {
       title.textContent = st.message || '更新できませんでした';
       sub.textContent = 'ネットの接続を確かめて、もう一度お試しください';
       go.textContent = 'もう一度';
+      later.textContent = 'あとで';
     }
   }
 
